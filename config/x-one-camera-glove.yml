@@ -1,0 +1,23 @@
+INFO_LEVEL: INFO # DEBUG, INFO, ERROR
+
+collect:
+  task_name: null
+  type: x-one-camera-glove
+  save_dir: ./data
+  save_format: hdf5
+  start_episode: 0
+  num_episode: 100
+  save_freq: 30
+  move_check: false
+  use_footpedal: false
+
+robot:
+  type: x-one-camera-glove
+  use_node: false
+  CAMERA_SERIALS:
+    head: "/dev/video1"
+  GLOVE_SERIALS:
+    left: "/dev/ttyUSB0"
+    right: "/dev/ttyUSB1"
+  GLOVE_BAUD_RATE: 921600
+  GLOVE_CALIB_PATH: "tools/GloveCalibration.json"

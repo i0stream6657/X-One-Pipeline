@@ -9,6 +9,7 @@ from robot.utils.base.data_transform_pipeline import X_one_format_pipeline, X_sp
 ROBOT_REGISTRY = {
     "x-one": (".dual_x_arm", "Dual_X_Arm"),
     "x-one-glove": (".x_one_glove", "X_One_Glove"),
+    "x-one-camera-glove": (".x_one_camera_glove", "X_One_Camera_Glove"),
     "dual_test_robot": (".dual_test_robot", "Dual_Test_Robot"),
     "dual_x_arm_master": (".dual_x_arm_master", "Dual_X_Arm_master"),
     # "x-one-mobile": Dual_X_Arm_Mobile,
