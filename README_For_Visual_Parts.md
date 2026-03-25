@@ -51,6 +51,9 @@ bash scripts/GloveCamera_visual.sh --base_cfg x-one-camera-glove --task_name <yo
 4. 在界面中设置 Dataset / Worker，点击 Start 开始采集。
 5. 点击 Stop 保存当前 episode，数据写入 data/<task>/<type>/。
 
+## 手套具体数据帧格式：
+见飞书文档
+
 
 
 # 各代码详细介绍：
