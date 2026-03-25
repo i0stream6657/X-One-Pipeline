@@ -71,36 +71,44 @@ sys.path.append(str(REPO_ROOT))
 
 
 LEFT_GLOVE_VIS_MAP = [
-    [0, 0, 0, 0, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
-    [0, 0, 0, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    [17, 18, 19, 0, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255],
-    [1, 2, 3, 0, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239],
-    [241, 242, 243, 0, 0, 213, 0, 0, 216, 0, 0, 219, 0, 0, 222, 0],
-    [225, 226, 227, 0, 0, 213, 0, 0, 216, 0, 0, 219, 0, 0, 222, 0],
-    [0, 210, 0, 0, 0, 213, 0, 0, 216, 0, 0, 219, 0, 0, 222, 0],
-    [0, 210, 0, 0, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207],
-    [0, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191],
-    [0, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175],
-    [0, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159],
-    [0, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143],
+    [31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 0, 0, 0, 0],
+    [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 0, 0, 0, 0],
+    [255, 254, 253, 252, 251, 250, 249, 248, 247, 246, 245, 244, 0, 19, 18, 17],
+    [239, 238, 237, 236, 235, 234, 233, 232, 231, 230, 229, 228, 0, 3, 2, 1],
+    [0, 222, 0, 0, 219, 0, 0, 216, 0, 0, 213, 0, 0, 243, 242, 241],
+    [0, 222, 0, 0, 219, 0, 0, 216, 0, 0, 213, 0, 0, 227, 226, 225],
+    [0, 222, 0, 0, 219, 0, 0, 216, 0, 0, 213, 0, 0, 0, 210, 0],
+    [207, 206, 205, 204, 203, 202, 201, 200, 199, 198, 197, 196, 0, 0, 210, 0],
+    [191, 190, 189, 188, 187, 186, 185, 184, 183, 182, 181, 180, 179, 178, 177, 0],
+    [175, 174, 173, 172, 171, 170, 169, 168, 167, 166, 165, 164, 163, 162, 161, 0],
+    [159, 158, 157, 156, 155, 154, 153, 152, 151, 150, 149, 148, 147, 146, 145, 0],
+    [143, 142, 141, 140, 139, 138, 137, 136, 135, 134, 133, 132, 131, 130, 129, 0],
 ]
 
 RIGHT_GLOVE_VIS_MAP = [
-    [226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 0, 0, 0, 0],
-    [242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 0, 0, 0, 0],
-    [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 238, 239, 240],
-    [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 0, 254, 255, 256],
-    [0, 35, 0, 0, 38, 0, 0, 41, 0, 0, 44, 0, 0, 14, 15, 16],
-    [0, 35, 0, 0, 38, 0, 0, 41, 0, 0, 44, 0, 0, 30, 31, 32],
-    [0, 35, 0, 0, 38, 0, 0, 41, 0, 0, 44, 0, 0, 0, 47, 0],
-    [0, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 0, 47, 0],
-    [66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 0],
-    [82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 0],
-    [98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 0],
-    [114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 0],
+    [0, 0, 0, 0, 237, 236, 235, 234, 233, 232, 231, 230, 229, 228, 227, 226],
+    [0, 0, 0, 0, 253, 252, 251, 250, 249, 248, 247, 246, 245, 244, 243, 242],
+    [240, 239, 238, 0, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2],
+    [256, 255, 254, 0, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18],
+    [16, 15, 14, 0, 0, 44, 0, 0, 41, 0, 0, 38, 0, 0, 35, 0],
+    [32, 31, 30, 0, 0, 44, 0, 0, 41, 0, 0, 38, 0, 0, 35, 0],
+    [0, 47, 0, 0, 0, 44, 0, 0, 41, 0, 0, 38, 0, 0, 35, 0],
+    [0, 47, 0, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 0],
+    [0, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66],
+    [0, 96, 95, 94, 93, 92, 91, 90, 89, 88, 87, 86, 85, 84, 83, 82],
+    [0, 112, 111, 110, 109, 108, 107, 106, 105, 104, 103, 102, 101, 100, 99, 98],
+    [0, 128, 127, 126, 125, 124, 123, 122, 121, 120, 119, 118, 117, 116, 115, 114],
 ]
 
 MARKER_HEX = ["AA", "55", "03", "99"]
+HEAT_STOPS = [
+    (0.00, (0, 0, 139)),
+    (0.20, (0, 255, 255)),
+    (0.40, (0, 200, 0)),
+    (0.65, (255, 255, 0)),
+    (0.82, (255, 165, 0)),
+    (1.00, (139, 0, 0)),
+]
 
 
 class StopWorker(QtCore.QThread):
@@ -140,6 +148,9 @@ class DataCollectorUI(QtWidgets.QWidget):
 
         # Layout
         main_layout = QtWidgets.QVBoxLayout(self)
+        main_layout.setContentsMargins(8, 8, 8, 8)
+        main_layout.setSpacing(8)
+        main_layout.setSizeConstraint(QtWidgets.QLayout.SetNoConstraint)
 
         # --- 0. Top Bar (Reload Cameras + Normal/Trial Toggle) ---
         top_bar_layout = QtWidgets.QHBoxLayout()
@@ -147,39 +158,13 @@ class DataCollectorUI(QtWidgets.QWidget):
         # Left: Reload Cameras button
         self.btn_reload_cameras = QtWidgets.QPushButton("Reload Cameras")
         self.btn_reload_cameras.setFixedSize(140, 35)
-        self.btn_reload_cameras.setStyleSheet(
-            """
-            QPushButton {
-                font-size: 13px;
-                font-weight: bold;
-                border-radius: 8px;
-                background-color: #607D8B;
-                color: white;
-            }
-            QPushButton:hover {
-                background-color: #546E7A;
-            }
-        """
-        )
+        self._apply_button_style(self.btn_reload_cameras, "#607D8B", 13, 8)
         top_bar_layout.addWidget(self.btn_reload_cameras)
 
         # Head Crop Button
         self.btn_crop_head = QtWidgets.QPushButton("Head Zoom: 1.0X")
         self.btn_crop_head.setFixedSize(140, 35)
-        self.btn_crop_head.setStyleSheet(
-            """
-            QPushButton {
-                font-size: 13px;
-                font-weight: bold;
-                border-radius: 8px;
-                background-color: #607D8B;
-                color: white;
-            }
-            QPushButton:hover {
-                background-color: #546E7A;
-            }
-        """
-        )
+        self._apply_button_style(self.btn_crop_head, "#607D8B", 13, 8)
         self.btn_crop_head.clicked.connect(self.cycle_head_zoom)
         top_bar_layout.addWidget(self.btn_crop_head)
 
@@ -201,17 +186,7 @@ class DataCollectorUI(QtWidgets.QWidget):
         # Toggle button for Normal/Trial
         self.btn_toggle_type = QtWidgets.QPushButton("Normal")
         self.btn_toggle_type.setFixedSize(100, 35)
-        self.btn_toggle_type.setStyleSheet(
-            """
-            QPushButton {
-                font-size: 14px;
-                font-weight: bold;
-                border-radius: 8px;
-                background-color: #4CAF50;
-                color: white;
-            }
-        """
-        )
+        self._set_data_type_button_style()
         self.btn_toggle_type.clicked.connect(self.toggle_data_type)
         top_bar_layout.addWidget(self.btn_toggle_type)
 
@@ -219,8 +194,11 @@ class DataCollectorUI(QtWidgets.QWidget):
 
         # --- 1. Camera Views ---
         cam_layout = QtWidgets.QHBoxLayout()
+        cam_layout.setContentsMargins(0, 0, 0, 0)
+        cam_layout.setSpacing(8)
 
         self.img_main = pg.ImageView()
+        self.img_main.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.table_left_glove = self._build_glove_hex_table(rows=12, cols=16)
         self.table_right_glove = self._build_glove_hex_table(rows=12, cols=16)
 
@@ -231,11 +209,13 @@ class DataCollectorUI(QtWidgets.QWidget):
 
         def add_cam(layout, label, widget):
             v = QtWidgets.QVBoxLayout()
+            v.setContentsMargins(0, 0, 0, 0)
+            v.setSpacing(0)
             lbl = QtWidgets.QLabel(label)
             lbl.setAlignment(QtCore.Qt.AlignCenter)
             lbl.setStyleSheet("font-weight: bold; font-size: 14px;")
             v.addWidget(lbl)
-            v.addWidget(widget)
+            v.addWidget(widget, 1)
             layout.addLayout(v, stretch=1)
 
         # Order: Left Glove, Camera, Right Glove
@@ -264,23 +244,11 @@ class DataCollectorUI(QtWidgets.QWidget):
         for btn in [self.btn_set_dataset, self.btn_set_worker]:
             btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
-        def set_style(btn, color):
-            btn.setStyleSheet(
-                f"""
-                QPushButton {{
-                    {base_style}
-                    background-color: {color};
-                    color: white;
-                }}
-                {disabled_style}
-            """
-            )
-
-        set_style(self.btn_start, "#4CAF50")
-        set_style(self.btn_stop, "#f44336")
-        set_style(self.btn_abort, "#FF9800")
-        set_style(self.btn_set_dataset, "#2196F3")
-        set_style(self.btn_set_worker, "#9C27B0")
+        self._apply_large_action_style(self.btn_start, "#4CAF50", base_style, disabled_style)
+        self._apply_large_action_style(self.btn_stop, "#f44336", base_style, disabled_style)
+        self._apply_large_action_style(self.btn_abort, "#FF9800", base_style, disabled_style)
+        self._apply_large_action_style(self.btn_set_dataset, "#2196F3", base_style, disabled_style)
+        self._apply_large_action_style(self.btn_set_worker, "#9C27B0", base_style, disabled_style)
 
         right_btn_layout.addWidget(self.btn_set_dataset)
         right_btn_layout.addWidget(self.btn_set_worker)
@@ -316,6 +284,56 @@ class DataCollectorUI(QtWidgets.QWidget):
             QtCore.QTimer.singleShot(100, self.set_dataset)
 
         self.showMaximized()
+        QtCore.QTimer.singleShot(0, self._ensure_window_inside_screen)
+        QtCore.QTimer.singleShot(0, self._sync_glove_tables_square_cells)
+
+    def _sync_glove_tables_square_cells(self):
+        self._sync_one_glove_table_square_cells(self.table_left_glove)
+        self._sync_one_glove_table_square_cells(self.table_right_glove)
+
+    def _sync_one_glove_table_square_cells(self, table):
+        if table is None:
+            return
+        rows = table.rowCount()
+        if rows <= 0 or table.columnCount() <= 0:
+            return
+
+        # Keep width behavior from layout; only derive square cell height from current column width.
+        cell_w = table.columnWidth(0)
+        if cell_w <= 0:
+            return
+
+        for r in range(rows):
+            table.setRowHeight(r, cell_w)
+
+        # Reserve exact content height so table stretches upward and avoids unused blank area.
+        target_h = rows * cell_w + table.horizontalHeader().height() + 2 * table.frameWidth()
+        table.setMinimumHeight(target_h)
+
+    def _ensure_window_inside_screen(self):
+        # Guard against oversized minimum size hints from child widgets.
+        screen = QtWidgets.QApplication.primaryScreen()
+        if screen is None:
+            return
+        avail = screen.availableGeometry()
+        g = self.frameGeometry()
+
+        overflow = (
+            g.width() > avail.width()
+            or g.height() > avail.height()
+            or g.left() < avail.left()
+            or g.top() < avail.top()
+            or g.right() > avail.right()
+            or g.bottom() > avail.bottom()
+        )
+        if overflow:
+            self.setGeometry(avail)
+            self.showMaximized()
+        self._sync_glove_tables_square_cells()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._sync_glove_tables_square_cells()
 
     def set_initial_state(self, dataset_set=False):
         if not dataset_set:
@@ -360,17 +378,14 @@ class DataCollectorUI(QtWidgets.QWidget):
         hours = 0.0
 
         if self.worker_name and task_name != "None":
-            save_dir = self.robot.collector.collect_cfg["save_dir"]
-            dataset_path = os.path.join(save_dir, task_name)
-            ratings_file = os.path.join(dataset_path, "ratings.json")
+            ratings_file = self._get_ratings_file_path(task_name)
 
             total_frames = 0
             today_str = datetime.now().strftime("%Y-%m-%d")
 
             if os.path.exists(ratings_file):
                 try:
-                    with open(ratings_file, "r", encoding="utf-8") as f:
-                        ratings = json.load(f)
+                    ratings = self._load_ratings(ratings_file)
 
                     for _, val in ratings.items():
                         if val.get("worker") != self.worker_name:
@@ -403,34 +418,8 @@ class DataCollectorUI(QtWidgets.QWidget):
         self.btn_crop_head.setText(f"Head Zoom: {self.head_zoom}X")
 
     def toggle_data_type(self):
-        if self.data_type == "Normal":
-            self.data_type = "Trial"
-            self.btn_toggle_type.setText("Trial")
-            self.btn_toggle_type.setStyleSheet(
-                """
-                QPushButton {
-                    font-size: 14px;
-                    font-weight: bold;
-                    border-radius: 8px;
-                    background-color: #FF9800;
-                    color: white;
-                }
-            """
-            )
-        else:
-            self.data_type = "Normal"
-            self.btn_toggle_type.setText("Normal")
-            self.btn_toggle_type.setStyleSheet(
-                """
-                QPushButton {
-                    font-size: 14px;
-                    font-weight: bold;
-                    border-radius: 8px;
-                    background-color: #4CAF50;
-                    color: white;
-                }
-            """
-            )
+        self.data_type = "Trial" if self.data_type == "Normal" else "Normal"
+        self._set_data_type_button_style()
 
     def set_worker(self):
         workers = ["Default Worker", "Alice", "Bob", "Charlie", "David"]
@@ -506,16 +495,9 @@ class DataCollectorUI(QtWidgets.QWidget):
         self.show_message("Info", "Stop processing finished!", 2000)
 
     def save_ratings_json(self):
-        save_dir = self.robot.collector.collect_cfg["save_dir"]
         task_name = self.robot.collector.collect_cfg["task_name"]
-        dataset_path = os.path.join(save_dir, task_name)
-        ratings_file = os.path.join(dataset_path, "ratings.json")
-
-        if os.path.exists(ratings_file):
-            with open(ratings_file, "r", encoding="utf-8") as f:
-                ratings = json.load(f)
-        else:
-            ratings = {}
+        ratings_file = self._get_ratings_file_path(task_name)
+        ratings = self._load_ratings(ratings_file)
 
         episode_idx = self.robot.collector.episode_index - 1
         file_name = f"{episode_idx}.hdf5"
@@ -528,32 +510,42 @@ class DataCollectorUI(QtWidgets.QWidget):
             "glove_frame_count": self.last_glove_frame_count,
         }
 
-        with open(ratings_file, "w", encoding="utf-8") as f:
-            json.dump(ratings, f, indent=4, ensure_ascii=False)
+        self._save_ratings(ratings_file, ratings)
 
         print(f"Saved ratings for {file_name}: type={self.data_type}, worker={self.worker_name}")
 
     def remove_from_ratings_json(self, file_name):
-        save_dir = self.robot.collector.collect_cfg["save_dir"]
         task_name = self.robot.collector.collect_cfg["task_name"]
-        dataset_path = os.path.join(save_dir, task_name)
-        ratings_file = os.path.join(dataset_path, "ratings.json")
+        ratings_file = self._get_ratings_file_path(task_name)
 
         if os.path.exists(ratings_file):
-            with open(ratings_file, "r", encoding="utf-8") as f:
-                ratings = json.load(f)
+            ratings = self._load_ratings(ratings_file)
 
             if file_name in ratings:
                 del ratings[file_name]
 
-                with open(ratings_file, "w", encoding="utf-8") as f:
-                    json.dump(ratings, f, indent=4, ensure_ascii=False)
+                self._save_ratings(ratings_file, ratings)
 
                 print(f"Removed ratings for {file_name}")
             else:
                 print(f"Rating entry for {file_name} not found in ratings.json")
         else:
             print(f"ratings.json not found at {ratings_file}")
+
+    def _get_ratings_file_path(self, task_name):
+        save_dir = self.robot.collector.collect_cfg["save_dir"]
+        dataset_path = os.path.join(save_dir, task_name)
+        return os.path.join(dataset_path, "ratings.json")
+
+    def _load_ratings(self, ratings_file):
+        if os.path.exists(ratings_file):
+            with open(ratings_file, "r", encoding="utf-8") as f:
+                return json.load(f)
+        return {}
+
+    def _save_ratings(self, ratings_file, ratings):
+        with open(ratings_file, "w", encoding="utf-8") as f:
+            json.dump(ratings, f, indent=4, ensure_ascii=False)
 
     def abort_capture(self):
         if self.is_running:
@@ -603,14 +595,7 @@ class DataCollectorUI(QtWidgets.QWidget):
             self.robot.collect(data)
 
         sensor_obs = data[1] if isinstance(data, (list, tuple)) and len(data) > 1 else {}
-        glove_data = sensor_obs.get("glove", {}) if isinstance(sensor_obs, dict) else {}
-
-        if self.is_running and getattr(self.robot, "collector", None) is not None:
-            episode = getattr(self.robot.collector, "episode", None)
-            if isinstance(episode, list) and len(episode) > 0:
-                latest_saved = episode[-1]
-                if isinstance(latest_saved, dict) and isinstance(latest_saved.get("glove"), dict):
-                    glove_data = latest_saved.get("glove", glove_data)
+        glove_data = self._resolve_glove_data_for_visual(sensor_obs)
 
         self.last_glove_frame_count = int(glove_data.get("frame_count", 0) or 0)
 
@@ -622,14 +607,22 @@ class DataCollectorUI(QtWidgets.QWidget):
 
     def _build_glove_hex_table(self, rows=12, cols=16):
         table = QtWidgets.QTableWidget(rows, cols)
+        # Let layout shrink table freely to avoid forcing main window width.
+        table.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Ignored)
+        table.setSizeAdjustPolicy(QtWidgets.QAbstractScrollArea.AdjustIgnored)
+        table.setMinimumSize(0, 0)
         table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         table.setSelectionMode(QtWidgets.QAbstractItemView.NoSelection)
         table.setFocusPolicy(QtCore.Qt.NoFocus)
+        table.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        table.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
         table.horizontalHeader().setVisible(False)
         table.verticalHeader().setVisible(False)
+        table.horizontalHeader().setMinimumSectionSize(1)
+        table.verticalHeader().setMinimumSectionSize(1)
         table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-        table.verticalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-        table.setStyleSheet("QTableWidget { font-family: monospace; font-size: 12px; }")
+        table.verticalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Fixed)
+        table.setStyleSheet("QTableWidget { font-family: monospace; font-size: 6px; }")
 
         for r in range(rows):
             for c in range(cols):
@@ -714,42 +707,6 @@ class DataCollectorUI(QtWidgets.QWidget):
         if matrix_hex is None:
             return
 
-        def value_to_heat_color(hex_text):
-            try:
-                val = int(hex_text, 16)
-            except Exception:
-                val = 0
-
-            # Heat range requirement: 0 -> deep blue, 127 -> deep red.
-            val = max(0, min(127, val))
-            t_linear = val / 127.0
-            t = t_linear ** 0.2
-
-            # Multi-stop gradient: blue -> cyan -> green -> yellow -> orange -> red
-            stops = [
-                (0.00, (0, 0, 139)),
-                (0.20, (0, 255, 255)),
-                (0.40, (0, 200, 0)),
-                (0.65, (255, 255, 0)),
-                (0.82, (255, 165, 0)),
-                (1.00, (139, 0, 0)),
-            ]
-
-            r, g, b = stops[-1][1]
-            for i in range(len(stops) - 1):
-                p0, c0 = stops[i]
-                p1, c1 = stops[i + 1]
-                if p0 <= t <= p1:
-                    if p1 == p0:
-                        local_t = 0.0
-                    else:
-                        local_t = (t - p0) / (p1 - p0)
-                    r = int(c0[0] + (c1[0] - c0[0]) * local_t)
-                    g = int(c0[1] + (c1[1] - c0[1]) * local_t)
-                    b = int(c0[2] + (c1[2] - c0[2]) * local_t)
-                    break
-            return QtGui.QColor(r, g, b)
-
         rows = len(matrix_hex)
         cols = len(matrix_hex[0]) if rows > 0 else 0
         for r in range(rows):
@@ -761,8 +718,76 @@ class DataCollectorUI(QtWidgets.QWidget):
                     table.setItem(r, c, item)
                 txt = matrix_hex[r][c]
                 item.setText(txt)
-                item.setBackground(QtGui.QBrush(value_to_heat_color(txt)))
+                item.setBackground(QtGui.QBrush(self._value_to_heat_color(txt)))
                 item.setForeground(QtGui.QBrush(QtGui.QColor(0, 0, 0)))
+
+    def _value_to_heat_color(self, hex_text):
+        try:
+            val = int(hex_text, 16)
+        except Exception:
+            val = 0
+
+        val = max(0, min(127, val))
+        t = (val / 127.0) ** 0.2
+
+        r, g, b = HEAT_STOPS[-1][1]
+        for i in range(len(HEAT_STOPS) - 1):
+            p0, c0 = HEAT_STOPS[i]
+            p1, c1 = HEAT_STOPS[i + 1]
+            if p0 <= t <= p1:
+                local_t = 0.0 if p1 == p0 else (t - p0) / (p1 - p0)
+                r = int(c0[0] + (c1[0] - c0[0]) * local_t)
+                g = int(c0[1] + (c1[1] - c0[1]) * local_t)
+                b = int(c0[2] + (c1[2] - c0[2]) * local_t)
+                break
+        return QtGui.QColor(r, g, b)
+
+    def _resolve_glove_data_for_visual(self, sensor_obs):
+        glove_data = sensor_obs.get("glove", {}) if isinstance(sensor_obs, dict) else {}
+
+        if self.is_running and getattr(self.robot, "collector", None) is not None:
+            episode = getattr(self.robot.collector, "episode", None)
+            if isinstance(episode, list) and len(episode) > 0:
+                latest_saved = episode[-1]
+                if isinstance(latest_saved, dict) and isinstance(latest_saved.get("glove"), dict):
+                    glove_data = latest_saved.get("glove", glove_data)
+        return glove_data
+
+    def _apply_button_style(self, button, color, font_size, radius):
+        button.setStyleSheet(
+            f"""
+            QPushButton {{
+                font-size: {font_size}px;
+                font-weight: bold;
+                border-radius: {radius}px;
+                background-color: {color};
+                color: white;
+            }}
+            QPushButton:hover {{
+                background-color: {color};
+            }}
+        """
+        )
+
+    def _set_data_type_button_style(self):
+        if self.data_type == "Trial":
+            self.btn_toggle_type.setText("Trial")
+            self._apply_button_style(self.btn_toggle_type, "#FF9800", 14, 8)
+        else:
+            self.btn_toggle_type.setText("Normal")
+            self._apply_button_style(self.btn_toggle_type, "#4CAF50", 14, 8)
+
+    def _apply_large_action_style(self, button, color, base_style, disabled_style):
+        button.setStyleSheet(
+            f"""
+            QPushButton {{
+                {base_style}
+                background-color: {color};
+                color: white;
+            }}
+            {disabled_style}
+        """
+        )
 
     def _decode_jpeg_or_array(self, raw):
         if raw is None:
