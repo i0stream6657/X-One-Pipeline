@@ -43,7 +43,7 @@ bash scripts/GloveCamera_visual.sh --base_cfg x-one-camera-glove --task_name Glo
 
 ## 推荐采集流程：
 1. 先做手套标定，更新 tools/GloveCalibration.json。
-2. 修改 config/x-one-camera-glove.yml：串口和 /dev/video 设备号。
+2. 修改 config/x-one-camera-glove.yml：串口和 /dev/video 设备号，选择bluetooth/usb。
 3. 在图形终端运行：
 ```bash
 bash scripts/GloveCamera_visual.sh --base_cfg x-one-camera-glove --task_name <your_task>

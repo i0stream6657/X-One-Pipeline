@@ -15,9 +15,10 @@ robot:
   type: x-one-camera-glove
   use_node: false
   CAMERA_SERIALS:
-    head: "/dev/video1"
+    head: "/dev/video0"
   GLOVE_SERIALS:
-    left: "/dev/ttyACM0"
-    right: "/dev/ttyACM1"
+    left: "/dev/ttyUSB0"
+    right: "/dev/ttyUSB1"
   GLOVE_BAUD_RATE: 921600
   GLOVE_CALIB_PATH: "tools/GloveCalibration.json"
+  GLOVE_PAIR_MODE: bluetooth # bluetooth, usb

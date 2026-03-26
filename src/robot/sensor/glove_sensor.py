@@ -44,6 +44,8 @@ class GloveSensor(Sensor):
         self._left_started = False
         self._right_started = False
 
+        self._pair_mode = "bluetooth"
+
     @staticmethod
     def _frame_to_hex(frame_bytes):
         return " ".join(f"{x:02X}" for x in frame_bytes) + " AA 55 03 99"
@@ -60,12 +62,21 @@ class GloveSensor(Sensor):
         self._left_pending_frames = []
         self._right_pending_frames = []
 
-    def set_up(self, left_port, right_port, baud_rate, calibration_path=None):
+    def set_up(
+        self,
+        left_port,
+        right_port,
+        baud_rate,
+        calibration_path=None,
+        pair_mode="bluetooth",
+    ):
         if baud_rate is None or baud_rate <= 0:
             raise ValueError("baud_rate must be configured and > 0")
         self.left_port = left_port
         self.right_port = right_port
         self.baud_rate = baud_rate
+        pair_mode = str(pair_mode).strip().lower()
+        self._pair_mode = pair_mode if pair_mode in {"bluetooth", "usb"} else "bluetooth"
 
         self._left_calib, self._right_calib = self._load_calibration(calibration_path)
 
@@ -79,7 +90,11 @@ class GloveSensor(Sensor):
         for thread in self._threads:
             thread.start()
 
-        debug_print(self.name, f"set_up success: left={left_port}, right={right_port}, baud={baud_rate}", "INFO")
+        debug_print(
+            self.name,
+            f"set_up success: left={left_port}, right={right_port}, baud={baud_rate}, pair_mode={self._pair_mode}",
+            "INFO",
+        )
 
     def _load_calibration(self, calibration_path):
         left_calib, right_calib = None, None
@@ -221,6 +236,14 @@ class GloveSensor(Sensor):
                 left_frames = self._left_pending_frames + left_frames
             if self._right_pending_frames:
                 right_frames = self._right_pending_frames + right_frames
+
+            if self._pair_mode == "usb":
+                if len(left_frames) > len(right_frames):
+                    drop_n = len(left_frames) - len(right_frames)
+                    left_frames = left_frames[drop_n:]
+                elif len(right_frames) > len(left_frames):
+                    drop_n = len(right_frames) - len(left_frames)
+                    right_frames = right_frames[drop_n:]
 
             frame_count = min(len(left_frames), len(right_frames))
             paired_left_frames = left_frames[:frame_count]

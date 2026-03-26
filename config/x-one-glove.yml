@@ -19,3 +19,4 @@ robot:
     right: "/dev/ttyACM1"
   GLOVE_BAUD_RATE: 921600
   GLOVE_CALIB_PATH: "tools/GloveCalibration.json"
+  GLOVE_PAIR_MODE: usb # bluetooth, usb

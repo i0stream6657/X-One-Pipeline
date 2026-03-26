@@ -40,20 +40,35 @@ class X_One_Glove(Robot):
         if not os.path.isabs(calibration_path):
             calibration_path = os.path.abspath(os.path.join(ROOT_DIR, calibration_path))
 
-        return left_port, right_port, baud_rate, calibration_path
+        pair_mode = str(self.robot_config.get("GLOVE_PAIR_MODE", "bluetooth"))
+
+        return (
+            left_port,
+            right_port,
+            baud_rate,
+            calibration_path,
+            pair_mode,
+        )
 
     def set_up(self, teleop=False):
         super().set_up()
 
         # Validate collect/save setting to preserve existing configuration contract.
         self._resolve_collect_save_freq()
-        left_port, right_port, baud_rate, calibration_path = self._resolve_glove_runtime_config()
+        (
+            left_port,
+            right_port,
+            baud_rate,
+            calibration_path,
+            pair_mode,
+        ) = self._resolve_glove_runtime_config()
 
         self.sensors["teleop"]["glove"].set_up(
             left_port=left_port,
             right_port=right_port,
             baud_rate=baud_rate,
             calibration_path=calibration_path,
+            pair_mode=pair_mode,
         )
 
         self.set_collect_type({"teleop": ["left_glove", "right_glove", "frame_count"]})
