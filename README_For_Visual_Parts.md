@@ -54,6 +54,17 @@ bash scripts/GloveCamera_visual.sh --base_cfg x-one-camera-glove --task_name <yo
 ## 手套具体数据帧格式：
 见飞书文档
 
+## 常见问题汇总
+1. 当前款相机貌似占两个端口，使用
+```bash
+ls /dev/video*
+```
+时会出现两个端口号。若运行采集时报错，可以尝试在yml中换另一个端口
+2. 若运行采集时左右手收不到任何帧，可视化压力图表是一片白，查看是否是双手串口号填反了
+3. 若使用usb时某一只手出现延迟，则检查GLOVE_PAIR_MODE是否写错
+4. 若使用蓝牙时明显掉帧，则检查GLOVE_PAIR_MODE是否写错
+5. 使用蓝牙时会小概率出现掉帧情况，尝试重启脚本来清空队列
+
 
 
 # 各代码详细介绍：
