@@ -6,8 +6,8 @@ import time
 import serial
 
 # ================= 配置区 =================
-LEFT_COM = '/dev/ttyACM0'   # 左手串口号
-RIGHT_COM = '/dev/ttyACM1'  # 右手串口号
+LEFT_COM = '/dev/ttyUSB0'   # 左手串口号
+RIGHT_COM = '/dev/ttyUSB1'  # 右手串口号
 BAUD_RATE = 921600
 
 recording = False

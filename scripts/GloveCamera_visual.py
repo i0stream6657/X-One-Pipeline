@@ -40,9 +40,14 @@ def _configure_qt_plugin_env():
 
 _configure_qt_plugin_env()
 
+import matplotlib.colors as mcolors
 import numpy as np
 import pyqtgraph as pg
-from PyQt5 import QtCore, QtGui, QtWidgets
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.figure import Figure
+from matplotlib.path import Path as MplPath
+from matplotlib.patches import Ellipse
+from PyQt5 import QtCore, QtWidgets
 
 
 def _prefer_pyqt5_plugins_runtime():
@@ -70,35 +75,62 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(REPO_ROOT))
 
 
-LEFT_GLOVE_VIS_MAP = [
-    [31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 0, 0, 0, 0],
-    [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 0, 0, 0, 0],
-    [255, 254, 253, 252, 251, 250, 249, 248, 247, 246, 245, 244, 0, 19, 18, 17],
-    [239, 238, 237, 236, 235, 234, 233, 232, 231, 230, 229, 228, 0, 3, 2, 1],
-    [0, 222, 0, 0, 219, 0, 0, 216, 0, 0, 213, 0, 0, 243, 242, 241],
-    [0, 222, 0, 0, 219, 0, 0, 216, 0, 0, 213, 0, 0, 227, 226, 225],
-    [0, 222, 0, 0, 219, 0, 0, 216, 0, 0, 213, 0, 0, 0, 210, 0],
-    [207, 206, 205, 204, 203, 202, 201, 200, 199, 198, 197, 196, 0, 0, 210, 0],
-    [191, 190, 189, 188, 187, 186, 185, 184, 183, 182, 181, 180, 179, 178, 177, 0],
-    [175, 174, 173, 172, 171, 170, 169, 168, 167, 166, 165, 164, 163, 162, 161, 0],
-    [159, 158, 157, 156, 155, 154, 153, 152, 151, 150, 149, 148, 147, 146, 145, 0],
-    [143, 142, 141, 140, 139, 138, 137, 136, 135, 134, 133, 132, 131, 130, 129, 0],
+HAND_REGION_ORDER = [
+    "palm",
+    "thumb_tip",
+    "index_tip",
+    "middle_tip",
+    "ring_tip",
+    "little_tip",
 ]
 
-RIGHT_GLOVE_VIS_MAP = [
-    [0, 0, 0, 0, 237, 236, 235, 234, 233, 232, 231, 230, 229, 228, 227, 226],
-    [0, 0, 0, 0, 253, 252, 251, 250, 249, 248, 247, 246, 245, 244, 243, 242],
-    [240, 239, 238, 0, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2],
-    [256, 255, 254, 0, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18],
-    [16, 15, 14, 0, 0, 44, 0, 0, 41, 0, 0, 38, 0, 0, 35, 0],
-    [32, 31, 30, 0, 0, 44, 0, 0, 41, 0, 0, 38, 0, 0, 35, 0],
-    [0, 47, 0, 0, 0, 44, 0, 0, 41, 0, 0, 38, 0, 0, 35, 0],
-    [0, 47, 0, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 0],
-    [0, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66],
-    [0, 96, 95, 94, 93, 92, 91, 90, 89, 88, 87, 86, 85, 84, 83, 82],
-    [0, 112, 111, 110, 109, 108, 107, 106, 105, 104, 103, 102, 101, 100, 99, 98],
-    [0, 128, 127, 126, 125, 124, 123, 122, 121, 120, 119, 118, 117, 116, 115, 114],
-]
+# 手心视角归一化坐标：x,y in [0,1]，y 向下。
+# 左右手可独立调整，不做镜像共享。
+LEFT_HAND_REGION_LAYOUT = {
+    "palm": {"center": (0.50, 0.72), "rx": 0.25, "ry": 0.20, "angle_deg": 0.0, "sigma": 0.080},
+    "thumb_tip": {"center": (0.84, 0.50), "rx": 0.065, "ry": 0.080, "angle_deg": 18.0, "sigma": 0.050},
+    "index_tip": {"center": (0.64, 0.22), "rx": 0.055, "ry": 0.075, "angle_deg": 0.0, "sigma": 0.045},
+    "middle_tip": {"center": (0.52, 0.16), "rx": 0.055, "ry": 0.080, "angle_deg": 0.0, "sigma": 0.045},
+    "ring_tip": {"center": (0.39, 0.20), "rx": 0.055, "ry": 0.075, "angle_deg": 0.0, "sigma": 0.045},
+    "little_tip": {"center": (0.24, 0.31), "rx": 0.052, "ry": 0.070, "angle_deg": 0.0, "sigma": 0.045},
+}
+
+RIGHT_HAND_REGION_LAYOUT = {
+    "palm": {"center": (0.50, 0.72), "rx": 0.25, "ry": 0.20, "angle_deg": 0.0, "sigma": 0.080},
+    "thumb_tip": {"center": (0.16, 0.50), "rx": 0.065, "ry": 0.080, "angle_deg": -18.0, "sigma": 0.050},
+    "index_tip": {"center": (0.36, 0.22), "rx": 0.055, "ry": 0.075, "angle_deg": 0.0, "sigma": 0.045},
+    "middle_tip": {"center": (0.48, 0.16), "rx": 0.055, "ry": 0.080, "angle_deg": 0.0, "sigma": 0.045},
+    "ring_tip": {"center": (0.61, 0.20), "rx": 0.055, "ry": 0.075, "angle_deg": 0.0, "sigma": 0.045},
+    "little_tip": {"center": (0.76, 0.31), "rx": 0.052, "ry": 0.070, "angle_deg": 0.0, "sigma": 0.045},
+}
+
+LEFT_HAND_REGION_SENSOR_MATRIX_IDS = {
+    "palm": [[207,206,205,204,203,202,201,200,199,198,197,196,0,0,0],
+             [191,190,189,188,187,186,185,184,183,182,181,180,179,178,177],
+             [175,174,173,172,171,170,169,168,167,166,165,164,163,162,161],
+             [159,158,157,156,155,154,153,152,151,150,149,148,147,146,145],
+             [143,142,141,140,139,138,137,136,135,134,133,132,131,130,129]
+            ],
+    "thumb_tip": [[19,18,17],[3,2,1],[243,242,241],[227,226,225]],
+    "index_tip": [[22,21,20],[6,5,4],[246,245,244],[230,229,228]],
+    "middle_tip": [[25,24,23],[9,8,7],[249,248,247],[233,232,231]],
+    "ring_tip": [[28,27,26],[12,11,10],[252,251,250],[236,235,234]],
+    "little_tip": [[31,30,29],[15,14,13],[255,254,253],[239,238,237]],
+}
+
+RIGHT_HAND_REGION_SENSOR_MATRIX_IDS = {
+    "palm": [[0,0,0,61,60,59,58,57,56,55,54,53,52,51,50],
+             [80,79,78,77,76,75,74,73,72,71,70,69,68,67,66],
+             [96,95,94,93,92,91,90,89,88,87,86,85,84,83,82],
+             [112,111,110,109,108,107,106,105,104,103,102,101,100,99,98],
+             [128,127,126,125,124,123,122,121,120,119,118,117,116,115,114]
+            ],
+    "thumb_tip": [[240,239,238],[256,255,254],[16,15,14],[32,31,30]],
+    "index_tip": [[237,236,235],[253,252,251],[13,12,11],[29,28,27]],
+    "middle_tip": [[234,233,232],[250,249,248],[10,9,8],[26,25,24]],
+    "ring_tip": [[231,230,229],[247,246,245],[7,6,5],[23,22,21]],
+    "little_tip": [[228,227,226],[244,243,242],[4,3,2],[20,19,18]],
+}
 
 MARKER_HEX = ["AA", "55", "03", "99"]
 HEAT_STOPS = [
@@ -109,6 +141,754 @@ HEAT_STOPS = [
     (0.82, (255, 165, 0)),
     (1.00, (139, 0, 0)),
 ]
+
+FINGER_OUTLINE_SHIFT = 0.024
+NONLINEAR_X1 = 0.08
+NONLINEAR_X2 = 0.40
+NONLINEAR_Y1 = 0.10
+NONLINEAR_Y2 = 0.90
+HEATMAP_SMOOTH_SIGMA = 0.0
+HEATMAP_POINT_SIGMA_SCALE = 0.5
+
+
+class GloveHeatmapCanvas(FigureCanvas):
+    def __init__(self, hand_side="left", parent=None, grid_h=240, grid_w=200):
+        self._hand_side = hand_side
+        self._grid_h = grid_h
+        self._grid_w = grid_w
+
+        figure = Figure(figsize=(3.0, 3.0), dpi=100, facecolor="#111111")
+        super().__init__(figure)
+        if parent is not None:
+            self.setParent(parent)
+
+        self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        self.updateGeometry()
+
+        self.axes = figure.add_subplot(111)
+        self.axes.set_xticks([])
+        self.axes.set_yticks([])
+        self.axes.set_aspect("equal")
+        self.axes.set_facecolor("#111111")
+        self.axes.set_xlim(0.0, 1.0)
+        self.axes.set_ylim(1.0, 0.0)
+
+        cmap_stops = [
+            (pos, tuple(channel / 255.0 for channel in rgb))
+            for pos, rgb in HEAT_STOPS
+        ]
+        heat_cmap = mcolors.LinearSegmentedColormap.from_list("glove_heat", cmap_stops)
+        heat_cmap.set_bad((0.0, 0.0, 0.0, 0.0))
+
+        self._region_layout, self._region_sensor_matrix_ids = self._select_hand_config(hand_side)
+
+        # Use one unified geometry source for both heatmap projection and outline drawing
+        # to avoid visual misalignment when finger centers are shifted for contour logic.
+        self._outline_region_layout = self._build_outline_region_layout()
+
+        self._region_sensor_matrices = self._normalize_region_sensor_matrices(self._region_sensor_matrix_ids)
+
+        ys = np.linspace(0.0, 1.0, self._grid_h, dtype=np.float32)
+        xs = np.linspace(0.0, 1.0, self._grid_w, dtype=np.float32)
+        self._grid_x, self._grid_y = np.meshgrid(xs, ys)
+
+        self._region_interpolators = self._build_region_interpolators()
+
+        self._finger_zero_fill_mask = self._build_finger_zero_fill_mask(self._outline_region_layout)
+
+        init = np.full((self._grid_h, self._grid_w), np.nan, dtype=np.float32)
+
+        self._image = self.axes.imshow(
+            init,
+            cmap=heat_cmap,
+            vmin=0,
+            vmax=127,
+            interpolation="bicubic",
+            origin="upper",
+            aspect="equal",
+            extent=(0.0, 1.0, 1.0, 0.0),
+        )
+        self._draw_region_outlines()
+        figure.subplots_adjust(left=0.02, right=0.98, top=0.98, bottom=0.02)
+
+    @staticmethod
+    def _select_hand_config(hand_side):
+        if hand_side == "left":
+            return LEFT_HAND_REGION_LAYOUT, LEFT_HAND_REGION_SENSOR_MATRIX_IDS
+        return RIGHT_HAND_REGION_LAYOUT, RIGHT_HAND_REGION_SENSOR_MATRIX_IDS
+
+    def _build_region_interpolators(self):
+        interpolators = []
+
+        for region in HAND_REGION_ORDER:
+            spec = self._outline_region_layout.get(region)
+            if spec is None:
+                continue
+
+            sensor_id_matrix = self._region_sensor_matrices.get(region)
+            if sensor_id_matrix is None:
+                continue
+
+            sensor_indices, centers = self._matrix_points_from_sensor_matrix(sensor_id_matrix, spec)
+            if sensor_indices.size == 0:
+                continue
+
+            region_mask = self._build_ellipse_region_mask(spec)
+            sigma = max(1e-4, float(spec.get("sigma", 0.05)) * HEATMAP_POINT_SIGMA_SCALE)
+            basis, basis_sum = self._build_sensor_point_basis(centers, region_mask, sigma)
+            interpolators.append((sensor_indices, basis, basis_sum))
+
+        return interpolators
+
+    def update_heatmap(self, values):
+        values = self._normalize_sensor_values(values)
+        field = self._interpolate_sensor_field(values)
+
+        # Smooth sensor-point transitions while preserving NaN background via normalized blur.
+        field = self._smooth_continuous_field(field, sigma=HEATMAP_SMOOTH_SIGMA)
+
+        field = self._apply_zero_fill(field)
+        field = self._apply_visual_curve(field)
+
+        self._image.set_data(field)
+        self.draw_idle()
+
+    @staticmethod
+    def _normalize_sensor_values(values):
+        if values is None:
+            values = np.zeros(256, dtype=np.float32)
+        values = np.asarray(values, dtype=np.float32).reshape(-1)
+        if values.size < 256:
+            padded = np.zeros(256, dtype=np.float32)
+            padded[: values.size] = values
+            values = padded
+        elif values.size > 256:
+            values = values[:256]
+        return values
+
+    def _interpolate_sensor_field(self, values):
+        field_sum = np.zeros((self._grid_h, self._grid_w), dtype=np.float32)
+        field_count = np.zeros((self._grid_h, self._grid_w), dtype=np.float32)
+
+        for sensor_indices, basis, basis_sum in self._region_interpolators:
+            if sensor_indices.size == 0:
+                continue
+
+            sensor_values = values[sensor_indices]
+            field_sum += np.tensordot(sensor_values, basis, axes=(0, 0))
+            field_count += basis_sum
+
+        field = np.full((self._grid_h, self._grid_w), np.nan, dtype=np.float32)
+        valid = field_count > 0
+        field[valid] = field_sum[valid] / field_count[valid]
+        return field
+
+    def _apply_zero_fill(self, field):
+        fill_zero = np.isnan(field) & self._finger_zero_fill_mask
+        field[fill_zero] = 0.0
+        return field
+
+    def _apply_visual_curve(self, field):
+        display_mask = np.isfinite(field)
+        if np.any(display_mask):
+            normalized = np.clip(field[display_mask] / 127.0, 0.0, 1.0)
+            mapped = self._apply_piecewise_nonlinear_curve(normalized)
+            field[display_mask] = mapped * 127.0
+        return field
+
+    @staticmethod
+    def _smooth_continuous_field(field, sigma=1.0):
+        if sigma is None or sigma <= 0:
+            return field
+
+        valid = np.isfinite(field)
+        if not np.any(valid):
+            return field
+
+        src = np.where(valid, field, 0.0).astype(np.float32)
+        w = valid.astype(np.float32)
+
+        smooth_src = cv2.GaussianBlur(src, (0, 0), sigmaX=sigma, sigmaY=sigma, borderType=cv2.BORDER_DEFAULT)
+        smooth_w = cv2.GaussianBlur(w, (0, 0), sigmaX=sigma, sigmaY=sigma, borderType=cv2.BORDER_DEFAULT)
+
+        out = np.full_like(field, np.nan, dtype=np.float32)
+        np.divide(smooth_src, smooth_w, out=out, where=smooth_w > 1e-6)
+        out[~valid] = np.nan
+        return out
+
+    @staticmethod
+    def _smoothstep01(t):
+        t = np.clip(t, 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    @staticmethod
+    def _apply_piecewise_nonlinear_curve(x):
+        x = np.clip(np.asarray(x, dtype=np.float32), 0.0, 1.0)
+
+        x1 = float(NONLINEAR_X1)
+        x2 = float(NONLINEAR_X2)
+        y1 = float(NONLINEAR_Y1)
+        y2 = float(NONLINEAR_Y2)
+
+        # Guard against accidental invalid parameter ordering.
+        x1 = min(max(x1, 1e-6), 0.999)
+        x2 = min(max(x2, x1 + 1e-6), 0.999999)
+        y1 = min(max(y1, 0.0), 1.0)
+        y2 = min(max(y2, y1), 1.0)
+
+        y = np.empty_like(x, dtype=np.float32)
+
+        m1 = x <= x1
+        if np.any(m1):
+            t1 = x[m1] / x1
+            y[m1] = y1 * GloveHeatmapCanvas._smoothstep01(t1)
+
+        m2 = (x > x1) & (x <= x2)
+        if np.any(m2):
+            t2 = (x[m2] - x1) / (x2 - x1)
+            y[m2] = y1 + (y2 - y1) * GloveHeatmapCanvas._smoothstep01(t2)
+
+        m3 = x > x2
+        if np.any(m3):
+            t3 = (x[m3] - x2) / (1.0 - x2)
+            y[m3] = y2 + (1.0 - y2) * GloveHeatmapCanvas._smoothstep01(t3)
+
+        return np.clip(y, 0.0, 1.0)
+
+    def _build_ellipse_region_mask(self, spec):
+        cx, cy = spec["center"]
+        rx = max(1e-6, float(spec["rx"]))
+        ry = max(1e-6, float(spec["ry"]))
+        angle = np.deg2rad(float(spec.get("angle_deg", 0.0)))
+
+        dx = self._grid_x - cx
+        dy = self._grid_y - cy
+        xr = dx * np.cos(angle) + dy * np.sin(angle)
+        yr = -dx * np.sin(angle) + dy * np.cos(angle)
+        x_norm = xr / rx
+        y_norm = yr / ry
+        return x_norm**2 + y_norm**2 <= 1.0
+
+    @staticmethod
+    def _normalize_sensor_matrix(sensor_matrix):
+        if not isinstance(sensor_matrix, (list, tuple)) or len(sensor_matrix) == 0:
+            return None
+
+        width = None
+        normalized_rows = []
+        for row in sensor_matrix:
+            if not isinstance(row, (list, tuple)):
+                return None
+            if width is None:
+                width = len(row)
+            if width is None or width <= 0 or len(row) != width:
+                return None
+
+            out_row = []
+            for sensor_id in row:
+                try:
+                    sid = int(sensor_id)
+                except Exception:
+                    sid = 0
+                if sid < 1 or sid > 256:
+                    sid = 0
+                out_row.append(sid)
+            normalized_rows.append(out_row)
+
+        return np.asarray(normalized_rows, dtype=np.int32)
+
+    def _normalize_region_sensor_matrices(self, region_sensor_matrix_ids):
+        normalized = {}
+        if not isinstance(region_sensor_matrix_ids, dict):
+            return normalized
+
+        for region in HAND_REGION_ORDER:
+            sensor_matrix = self._normalize_sensor_matrix(region_sensor_matrix_ids.get(region, []))
+            if sensor_matrix is not None:
+                normalized[region] = sensor_matrix
+
+        return normalized
+
+    @staticmethod
+    def _matrix_points_from_sensor_matrix(sensor_id_matrix, spec):
+        rows, cols = sensor_id_matrix.shape
+        if rows <= 0 or cols <= 0:
+            return np.zeros((0,), dtype=np.int32), np.zeros((0, 2), dtype=np.float32)
+
+        rr, cc = np.where(sensor_id_matrix > 0)
+        if rr.size == 0:
+            return np.zeros((0,), dtype=np.int32), np.zeros((0, 2), dtype=np.float32)
+
+        sensor_ids = sensor_id_matrix[rr, cc].astype(np.int32)
+        sensor_indices = sensor_ids - 1
+
+        u = (cc.astype(np.float32) + 0.5) / float(cols)
+        v = (rr.astype(np.float32) + 0.5) / float(rows)
+
+        x_norm = (u - 0.5) * 2.0
+        y_norm = (v - 0.5) * 2.0
+
+        cx, cy = spec["center"]
+        rx = float(spec["rx"])
+        ry = float(spec["ry"])
+        angle = np.deg2rad(float(spec.get("angle_deg", 0.0)))
+
+        ex = x_norm * rx
+        ey = y_norm * ry
+
+        ca = np.cos(angle)
+        sa = np.sin(angle)
+        x = cx + ca * ex - sa * ey
+        y = cy + sa * ex + ca * ey
+
+        centers = np.stack([x, y], axis=1).astype(np.float32)
+        return sensor_indices.astype(np.int32), centers
+
+    def _build_sensor_point_basis(self, centers, region_mask, sigma):
+        if centers.size == 0:
+            shape = (0, self._grid_h, self._grid_w)
+            return np.zeros(shape, dtype=np.float32), np.zeros((self._grid_h, self._grid_w), dtype=np.float32)
+
+        dx = self._grid_x[None, :, :] - centers[:, 0][:, None, None]
+        dy = self._grid_y[None, :, :] - centers[:, 1][:, None, None]
+        basis = np.exp(-(dx * dx + dy * dy) / (2.0 * sigma * sigma)).astype(np.float32)
+
+        region_mask_f = region_mask.astype(np.float32)
+        basis *= region_mask_f[None, :, :]
+        basis_sum = basis.sum(axis=0)
+        return basis, basis_sum
+
+    @staticmethod
+    def _ellipse_support_value(spec, normal):
+        n = np.asarray(normal, dtype=np.float64)
+        n_norm = np.linalg.norm(n)
+        if n_norm < 1e-12:
+            return 0.0
+        n = n / n_norm
+
+        cx, cy = spec["center"]
+        rx = max(1e-6, float(spec["rx"]))
+        ry = max(1e-6, float(spec["ry"]))
+        angle = np.deg2rad(float(spec.get("angle_deg", 0.0)))
+
+        ca = np.cos(angle)
+        sa = np.sin(angle)
+        nx_l = ca * n[0] + sa * n[1]
+        ny_l = -sa * n[0] + ca * n[1]
+
+        radial = np.sqrt((rx * nx_l) ** 2 + (ry * ny_l) ** 2)
+        return cx * n[0] + cy * n[1] + radial
+
+    @staticmethod
+    def _ellipse_support_point(spec, normal):
+        n = np.asarray(normal, dtype=np.float64)
+        n_norm = np.linalg.norm(n)
+        cx, cy = spec["center"]
+        if n_norm < 1e-12:
+            return np.array([cx, cy], dtype=np.float64)
+        n = n / n_norm
+
+        rx = max(1e-6, float(spec["rx"]))
+        ry = max(1e-6, float(spec["ry"]))
+        angle = np.deg2rad(float(spec.get("angle_deg", 0.0)))
+
+        ca = np.cos(angle)
+        sa = np.sin(angle)
+        nx_l = ca * n[0] + sa * n[1]
+        ny_l = -sa * n[0] + ca * n[1]
+
+        denom = np.sqrt((rx * nx_l) ** 2 + (ry * ny_l) ** 2)
+        if denom < 1e-12:
+            return np.array([cx, cy], dtype=np.float64)
+
+        px_l = (rx * rx * nx_l) / denom
+        py_l = (ry * ry * ny_l) / denom
+
+        px = cx + ca * px_l - sa * py_l
+        py = cy + sa * px_l + ca * py_l
+        return np.array([px, py], dtype=np.float64)
+
+    def _find_common_tangent_normals(self, spec_a, spec_b, sample_count=720):
+        def gap(phi):
+            n = np.array([np.cos(phi), np.sin(phi)], dtype=np.float64)
+            return self._ellipse_support_value(spec_a, n) - self._ellipse_support_value(spec_b, n)
+
+        phis = np.linspace(-np.pi, np.pi, sample_count + 1)
+        vals = np.array([gap(phi) for phi in phis], dtype=np.float64)
+
+        roots = []
+        for i in range(sample_count):
+            p0 = phis[i]
+            p1 = phis[i + 1]
+            v0 = vals[i]
+            v1 = vals[i + 1]
+
+            if abs(v0) < 1e-7:
+                roots.append(p0)
+                continue
+
+            if v0 * v1 > 0.0:
+                continue
+
+            lo, hi = p0, p1
+            flo, fhi = v0, v1
+            for _ in range(48):
+                mid = 0.5 * (lo + hi)
+                fm = gap(mid)
+
+                if abs(fm) < 1e-7 or abs(hi - lo) < 1e-7:
+                    lo = mid
+                    hi = mid
+                    break
+
+                if flo * fm <= 0.0:
+                    hi = mid
+                    fhi = fm
+                else:
+                    lo = mid
+                    flo = fm
+
+            roots.append(0.5 * (lo + hi))
+
+        unique_roots = []
+        for phi in roots:
+            is_duplicate = False
+            for ref in unique_roots:
+                dphi = np.arctan2(np.sin(phi - ref), np.cos(phi - ref))
+                if abs(dphi) < 1e-3:
+                    is_duplicate = True
+                    break
+            if not is_duplicate:
+                unique_roots.append(phi)
+
+        return [np.array([np.cos(phi), np.sin(phi)], dtype=np.float64) for phi in unique_roots]
+
+    def _pick_tangent_segment_by_side(self, finger_spec, palm_spec, side):
+        normals = self._find_common_tangent_normals(finger_spec, palm_spec)
+        if len(normals) == 0:
+            return None
+
+        best = None
+        best_score = -1e18
+
+        for n in normals:
+            p_finger = self._ellipse_support_point(finger_spec, n)
+            p_palm = self._ellipse_support_point(palm_spec, n)
+
+            # Pick tangent touching the requested global x-side on finger ellipse.
+            score = float(p_finger[0] if side == "right" else -p_finger[0])
+            if score > best_score:
+                best_score = score
+                best = (p_finger, p_palm, n)
+
+        return best
+
+    @staticmethod
+    def _ellipse_side_point(spec, side):
+        if side == "left":
+            normal = np.array([-1.0, 0.0], dtype=np.float64)
+        else:
+            normal = np.array([1.0, 0.0], dtype=np.float64)
+        return GloveHeatmapCanvas._ellipse_support_point(spec, normal)
+
+    @staticmethod
+    def _intersect_line_with_ellipse(spec, p0, d):
+        p0 = np.asarray(p0, dtype=np.float64)
+        d = np.asarray(d, dtype=np.float64)
+        dn = np.linalg.norm(d)
+        if dn < 1e-12:
+            return None
+        d = d / dn
+
+        cx, cy = spec["center"]
+        rx = max(1e-6, float(spec["rx"]))
+        ry = max(1e-6, float(spec["ry"]))
+        angle = np.deg2rad(float(spec.get("angle_deg", 0.0)))
+
+        ca = np.cos(angle)
+        sa = np.sin(angle)
+
+        rel = p0 - np.array([cx, cy], dtype=np.float64)
+        px = ca * rel[0] + sa * rel[1]
+        py = -sa * rel[0] + ca * rel[1]
+
+        dx = ca * d[0] + sa * d[1]
+        dy = -sa * d[0] + ca * d[1]
+
+        a = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry)
+        if a < 1e-12:
+            return None
+
+        b = 2.0 * (px * dx / (rx * rx) + py * dy / (ry * ry))
+        c = (px * px) / (rx * rx) + (py * py) / (ry * ry) - 1.0
+
+        disc = b * b - 4.0 * a * c
+        if disc < 0.0:
+            return None
+
+        sqrt_disc = np.sqrt(max(disc, 0.0))
+        t0 = (-b - sqrt_disc) / (2.0 * a)
+        t1 = (-b + sqrt_disc) / (2.0 * a)
+
+        candidates = [t for t in (t0, t1) if t > 1e-6]
+        if not candidates:
+            return None
+
+        t = min(candidates)
+        return p0 + t * d
+
+    @staticmethod
+    def _shift_finger_spec_outward(finger_spec, palm_center, shift_dist):
+        shifted = dict(finger_spec)
+        center = np.asarray(finger_spec["center"], dtype=np.float64)
+        palm_center = np.asarray(palm_center, dtype=np.float64)
+        direction = center - palm_center
+        norm = np.linalg.norm(direction)
+        if norm < 1e-12:
+            direction = np.array([0.0, -1.0], dtype=np.float64)
+        else:
+            direction = direction / norm
+
+        moved_center = center + shift_dist * direction
+        shifted["center"] = (float(moved_center[0]), float(moved_center[1]))
+        return shifted
+
+    def _build_outline_region_layout(self):
+        outline_layout = {region: dict(spec) for region, spec in self._region_layout.items()}
+        palm_spec = outline_layout.get("palm")
+        if palm_spec is None:
+            return outline_layout
+
+        palm_center = np.asarray(palm_spec["center"], dtype=np.float64)
+        for region in ("thumb_tip", "index_tip", "middle_tip", "ring_tip", "little_tip"):
+            spec = outline_layout.get(region)
+            if spec is None:
+                continue
+            outline_layout[region] = self._shift_finger_spec_outward(spec, palm_center, FINGER_OUTLINE_SHIFT)
+
+        return outline_layout
+
+    @staticmethod
+    def _normalize_vector(vec, fallback=None):
+        v = np.asarray(vec, dtype=np.float64)
+        n = np.linalg.norm(v)
+        if n < 1e-12:
+            if fallback is None:
+                return np.array([0.0, -1.0], dtype=np.float64)
+            fb = np.asarray(fallback, dtype=np.float64)
+            fb_n = np.linalg.norm(fb)
+            if fb_n < 1e-12:
+                return np.array([0.0, -1.0], dtype=np.float64)
+            return fb / fb_n
+        return v / n
+
+    def _compute_tangent_and_parallel_segments(self, finger_spec, palm_spec, tangent_side, opposite_side_as_tangent=False):
+        tangent_seg = self._pick_tangent_segment_by_side(finger_spec, palm_spec, tangent_side)
+        if tangent_seg is None:
+            return []
+
+        p_finger_tan, p_palm_tan, tangent_normal = tangent_seg
+
+        if opposite_side_as_tangent:
+            p_finger_other = self._ellipse_support_point(finger_spec, -tangent_normal)
+        else:
+            opposite_side = "left" if tangent_side == "right" else "right"
+            p_finger_other = self._ellipse_side_point(finger_spec, opposite_side)
+
+        tangent_dir = self._normalize_vector(p_finger_tan - p_palm_tan)
+
+        palm_center = np.asarray(palm_spec["center"], dtype=np.float64)
+        if np.dot(palm_center - p_finger_other, tangent_dir) < 0.0:
+            tangent_dir = -tangent_dir
+
+        p_palm_other = self._intersect_line_with_ellipse(palm_spec, p_finger_other, tangent_dir)
+        if p_palm_other is None:
+            proj_len = np.dot(palm_center - p_finger_other, tangent_dir)
+            p_palm_other = p_finger_other + proj_len * tangent_dir
+
+        return [(p_palm_tan, p_finger_tan), (p_palm_other, p_finger_other)]
+
+    def _compute_vertical_segments(self, finger_spec, palm_spec):
+        palm_center = np.asarray(palm_spec["center"], dtype=np.float64)
+        segments = []
+        for side in ("left", "right"):
+            p_finger = self._ellipse_side_point(finger_spec, side)
+            vertical_dir = np.array([0.0, 1.0], dtype=np.float64)
+            if np.dot(palm_center - p_finger, vertical_dir) < 0.0:
+                vertical_dir = -vertical_dir
+
+            p_palm = self._intersect_line_with_ellipse(palm_spec, p_finger, vertical_dir)
+            if p_palm is None:
+                p_palm = np.array([p_finger[0], palm_center[1]], dtype=np.float64)
+
+            segments.append((p_palm, p_finger))
+
+        return segments
+
+    def _get_finger_outline_segments(self, outline_layout):
+        palm_spec = outline_layout.get("palm")
+        if palm_spec is None:
+            return {}
+
+        segments = {}
+        thumb_tangent_side = "right" if self._hand_side == "left" else "left"
+        little_tangent_side = "left" if self._hand_side == "left" else "right"
+
+        thumb_spec = outline_layout.get("thumb_tip")
+        if thumb_spec is not None:
+            segments["thumb_tip"] = self._compute_tangent_and_parallel_segments(
+                thumb_spec,
+                palm_spec,
+                thumb_tangent_side,
+                opposite_side_as_tangent=True,
+            )
+
+        little_spec = outline_layout.get("little_tip")
+        if little_spec is not None:
+            segments["little_tip"] = self._compute_tangent_and_parallel_segments(
+                little_spec,
+                palm_spec,
+                little_tangent_side,
+                opposite_side_as_tangent=False,
+            )
+
+        for region in ("index_tip", "middle_tip", "ring_tip"):
+            spec = outline_layout.get(region)
+            if spec is None:
+                continue
+            segments[region] = self._compute_vertical_segments(spec, palm_spec)
+
+        return segments
+
+    @staticmethod
+    def _polygon_mask_from_points(grid_x, grid_y, polygon_points):
+        if len(polygon_points) < 3:
+            return np.zeros_like(grid_x, dtype=bool)
+
+        poly = np.asarray(polygon_points, dtype=np.float64)
+        path = MplPath(poly)
+        points = np.column_stack((grid_x.ravel(), grid_y.ravel()))
+        mask = path.contains_points(points)
+        return mask.reshape(grid_x.shape)
+
+    def _build_finger_zero_fill_mask(self, outline_layout):
+        mask = np.zeros((self._grid_h, self._grid_w), dtype=bool)
+        palm_spec = outline_layout.get("palm")
+        if palm_spec is None:
+            return mask
+
+        palm_region_mask = self._build_ellipse_region_mask(palm_spec)
+
+        palm_center = np.asarray(palm_spec["center"], dtype=np.float64)
+        all_segments = self._get_finger_outline_segments(outline_layout)
+
+        for region, segments in all_segments.items():
+            if len(segments) != 2:
+                continue
+
+            finger_spec = outline_layout.get(region)
+            if finger_spec is None:
+                continue
+
+            finger_region_mask = self._build_ellipse_region_mask(finger_spec)
+
+            (p_palm_a, p_finger_a), (p_palm_b, p_finger_b) = segments
+            finger_center = np.asarray(finger_spec["center"], dtype=np.float64)
+            axis = self._normalize_vector(finger_center - palm_center)
+
+            tip_on_ellipse = self._ellipse_support_point(finger_spec, axis)
+            tip_extension = 0.42 * min(float(finger_spec["rx"]), float(finger_spec["ry"]))
+            tip_apex = tip_on_ellipse + axis * tip_extension
+
+            poly_mask = self._polygon_mask_from_points(
+                self._grid_x,
+                self._grid_y,
+                [p_palm_a, p_palm_b, p_finger_b, tip_apex, p_finger_a],
+            )
+            mask |= poly_mask & (~palm_region_mask) & (~finger_region_mask)
+
+        return mask
+
+    def _draw_segments(self, segments):
+        for p_palm, p_finger in segments:
+            self._draw_line(p_palm, p_finger)
+
+    def _draw_line(self, p0, p1):
+        self.axes.plot(
+            [p0[0], p1[0]],
+            [p0[1], p1[1]],
+            color=(1.0, 1.0, 1.0, 0.68),
+            linewidth=1.35,
+            solid_capstyle="round",
+            zorder=2,
+        )
+
+    def _draw_finger_contour_lines(self, outline_layout):
+        palm_spec = outline_layout.get("palm")
+        if palm_spec is None:
+            return
+
+        thumb_spec = outline_layout.get("thumb_tip")
+        little_spec = outline_layout.get("little_tip")
+        index_spec = outline_layout.get("index_tip")
+        middle_spec = outline_layout.get("middle_tip")
+        ring_spec = outline_layout.get("ring_tip")
+
+        thumb_tangent_side = "right" if self._hand_side == "left" else "left"
+        little_tangent_side = "left" if self._hand_side == "left" else "right"
+
+        if thumb_spec is not None:
+            segments = self._compute_tangent_and_parallel_segments(
+                thumb_spec,
+                palm_spec,
+                thumb_tangent_side,
+                opposite_side_as_tangent=True,
+            )
+            self._draw_segments(segments)
+        if little_spec is not None:
+            segments = self._compute_tangent_and_parallel_segments(
+                little_spec,
+                palm_spec,
+                little_tangent_side,
+                opposite_side_as_tangent=False,
+            )
+            self._draw_segments(segments)
+
+        for spec in (index_spec, middle_spec, ring_spec):
+            if spec is None:
+                continue
+            segments = self._compute_vertical_segments(spec, palm_spec)
+            self._draw_segments(segments)
+
+    def _draw_region_outlines(self):
+        outline_layout = self._outline_region_layout
+
+        for region in HAND_REGION_ORDER:
+            spec = outline_layout.get(region)
+            if spec is None:
+                continue
+
+            cx, cy = spec["center"]
+            rx = spec["rx"]
+            ry = spec["ry"]
+            angle = spec.get("angle_deg", 0.0)
+
+            patch = Ellipse(
+                xy=(cx, cy),
+                width=2.0 * rx,
+                height=2.0 * ry,
+                angle=angle,
+                fill=False,
+                linewidth=1.2,
+                edgecolor=(1.0, 1.0, 1.0, 0.70),
+                zorder=3,
+            )
+            self.axes.add_patch(patch)
+
+        self._draw_finger_contour_lines(outline_layout)
+
+        self.axes.set_xlim(0.0, 1.0)
+        self.axes.set_ylim(1.0, 0.0)
 
 
 class StopWorker(QtCore.QThread):
@@ -137,6 +917,8 @@ class DataCollectorUI(QtWidgets.QWidget):
         self.robot = robot
         self.robot.first_start = True
         self.last_glove_frame_count = 0
+        self._last_left_sensor_values = None
+        self._last_right_sensor_values = None
 
         if hasattr(self.robot, "_change_mode"):
             self.robot._change_mode(teleop=False)
@@ -199,8 +981,8 @@ class DataCollectorUI(QtWidgets.QWidget):
 
         self.img_main = pg.ImageView()
         self.img_main.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
-        self.table_left_glove = self._build_glove_hex_table(rows=12, cols=16)
-        self.table_right_glove = self._build_glove_hex_table(rows=12, cols=16)
+        self.left_glove_canvas = self._build_glove_heatmap_canvas(hand_side="left")
+        self.right_glove_canvas = self._build_glove_heatmap_canvas(hand_side="right")
 
         for img in [self.img_main]:
             img.ui.histogram.hide()
@@ -219,9 +1001,9 @@ class DataCollectorUI(QtWidgets.QWidget):
             layout.addLayout(v, stretch=1)
 
         # Order: Left Glove, Camera, Right Glove
-        add_cam(cam_layout, "Left Glove", self.table_left_glove)
+        add_cam(cam_layout, "Left Glove", self.left_glove_canvas)
         add_cam(cam_layout, "Camera", self.img_main)
-        add_cam(cam_layout, "Right Glove", self.table_right_glove)
+        add_cam(cam_layout, "Right Glove", self.right_glove_canvas)
 
         main_layout.addLayout(cam_layout, stretch=2)
 
@@ -288,27 +1070,12 @@ class DataCollectorUI(QtWidgets.QWidget):
         QtCore.QTimer.singleShot(0, self._sync_glove_tables_square_cells)
 
     def _sync_glove_tables_square_cells(self):
-        self._sync_one_glove_table_square_cells(self.table_left_glove)
-        self._sync_one_glove_table_square_cells(self.table_right_glove)
+        # Matplotlib canvas handles scaling by layout itself.
+        return
 
     def _sync_one_glove_table_square_cells(self, table):
-        if table is None:
-            return
-        rows = table.rowCount()
-        if rows <= 0 or table.columnCount() <= 0:
-            return
-
-        # Keep width behavior from layout; only derive square cell height from current column width.
-        cell_w = table.columnWidth(0)
-        if cell_w <= 0:
-            return
-
-        for r in range(rows):
-            table.setRowHeight(r, cell_w)
-
-        # Reserve exact content height so table stretches upward and avoids unused blank area.
-        target_h = rows * cell_w + table.horizontalHeader().height() + 2 * table.frameWidth()
-        table.setMinimumHeight(target_h)
+        # Kept for compatibility with existing resize hooks.
+        return
 
     def _ensure_window_inside_screen(self):
         # Guard against oversized minimum size hints from child widgets.
@@ -605,31 +1372,8 @@ class DataCollectorUI(QtWidgets.QWidget):
         self.update_images(vis_obs)
         self.update_stats()
 
-    def _build_glove_hex_table(self, rows=12, cols=16):
-        table = QtWidgets.QTableWidget(rows, cols)
-        # Let layout shrink table freely to avoid forcing main window width.
-        table.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Ignored)
-        table.setSizeAdjustPolicy(QtWidgets.QAbstractScrollArea.AdjustIgnored)
-        table.setMinimumSize(0, 0)
-        table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        table.setSelectionMode(QtWidgets.QAbstractItemView.NoSelection)
-        table.setFocusPolicy(QtCore.Qt.NoFocus)
-        table.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        table.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        table.horizontalHeader().setVisible(False)
-        table.verticalHeader().setVisible(False)
-        table.horizontalHeader().setMinimumSectionSize(1)
-        table.verticalHeader().setMinimumSectionSize(1)
-        table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-        table.verticalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Fixed)
-        table.setStyleSheet("QTableWidget { font-family: monospace; font-size: 6px; }")
-
-        for r in range(rows):
-            for c in range(cols):
-                item = QtWidgets.QTableWidgetItem("00")
-                item.setTextAlignment(QtCore.Qt.AlignCenter)
-                table.setItem(r, c, item)
-        return table
+    def _build_glove_heatmap_canvas(self, hand_side):
+        return GloveHeatmapCanvas(hand_side=hand_side, parent=self)
 
     def _extract_latest_pressure_tokens(self, glove_payload, hand):
         if glove_payload is None:
@@ -686,61 +1430,23 @@ class DataCollectorUI(QtWidgets.QWidget):
 
         return [x.upper().zfill(2) for x in pressure_tokens]
 
-    def _apply_glove_visual_mapping(self, pressure_tokens, mapping):
+    def _pressure_tokens_to_values(self, pressure_tokens):
         if pressure_tokens is None:
             return None
 
-        mapped = []
-        for row in mapping:
-            out_row = []
-            for idx in row:
-                if idx == 0:
-                    out_row.append("00")
-                elif 1 <= idx <= len(pressure_tokens):
-                    out_row.append(pressure_tokens[idx - 1])
-                else:
-                    out_row.append("00")
-            mapped.append(out_row)
-        return mapped
+        values = np.zeros(256, dtype=np.float32)
+        for i, token in enumerate(pressure_tokens[:256]):
+            try:
+                val = int(token, 16)
+            except Exception:
+                val = 0
+            values[i] = max(0, min(127, val))
+        return values
 
-    def _update_glove_table(self, table, matrix_hex):
-        if matrix_hex is None:
+    def _update_glove_heatmap(self, canvas, sensor_values):
+        if canvas is None or sensor_values is None:
             return
-
-        rows = len(matrix_hex)
-        cols = len(matrix_hex[0]) if rows > 0 else 0
-        for r in range(rows):
-            for c in range(cols):
-                item = table.item(r, c)
-                if item is None:
-                    item = QtWidgets.QTableWidgetItem()
-                    item.setTextAlignment(QtCore.Qt.AlignCenter)
-                    table.setItem(r, c, item)
-                txt = matrix_hex[r][c]
-                item.setText(txt)
-                item.setBackground(QtGui.QBrush(self._value_to_heat_color(txt)))
-                item.setForeground(QtGui.QBrush(QtGui.QColor(0, 0, 0)))
-
-    def _value_to_heat_color(self, hex_text):
-        try:
-            val = int(hex_text, 16)
-        except Exception:
-            val = 0
-
-        val = max(0, min(127, val))
-        t = (val / 127.0) ** 0.2
-
-        r, g, b = HEAT_STOPS[-1][1]
-        for i in range(len(HEAT_STOPS) - 1):
-            p0, c0 = HEAT_STOPS[i]
-            p1, c1 = HEAT_STOPS[i + 1]
-            if p0 <= t <= p1:
-                local_t = 0.0 if p1 == p0 else (t - p0) / (p1 - p0)
-                r = int(c0[0] + (c1[0] - c0[0]) * local_t)
-                g = int(c0[1] + (c1[1] - c0[1]) * local_t)
-                b = int(c0[2] + (c1[2] - c0[2]) * local_t)
-                break
-        return QtGui.QColor(r, g, b)
+        canvas.update_heatmap(sensor_values)
 
     def _resolve_glove_data_for_visual(self, sensor_obs):
         glove_data = sensor_obs.get("glove", {}) if isinstance(sensor_obs, dict) else {}
@@ -831,12 +1537,18 @@ class DataCollectorUI(QtWidgets.QWidget):
         left_pressure_tokens = self._extract_latest_pressure_tokens(left_glove_payload, hand="left")
         right_pressure_tokens = self._extract_latest_pressure_tokens(right_glove_payload, hand="right")
 
-        left_matrix = self._apply_glove_visual_mapping(left_pressure_tokens, LEFT_GLOVE_VIS_MAP)
-        right_matrix = self._apply_glove_visual_mapping(right_pressure_tokens, RIGHT_GLOVE_VIS_MAP)
+        left_values = self._pressure_tokens_to_values(left_pressure_tokens)
+        right_values = self._pressure_tokens_to_values(right_pressure_tokens)
+
+        # Keep the latest valid frame to avoid flicker when one refresh has incomplete payload.
+        if left_values is not None:
+            self._last_left_sensor_values = left_values
+        if right_values is not None:
+            self._last_right_sensor_values = right_values
 
         self._show_image_if_available(self.img_main, cam_head, apply_zoom=True)
-        self._update_glove_table(self.table_left_glove, left_matrix)
-        self._update_glove_table(self.table_right_glove, right_matrix)
+        self._update_glove_heatmap(self.left_glove_canvas, self._last_left_sensor_values)
+        self._update_glove_heatmap(self.right_glove_canvas, self._last_right_sensor_values)
 
     def reload_cameras(self):
         if hasattr(self.robot, "reload_cameras"):
